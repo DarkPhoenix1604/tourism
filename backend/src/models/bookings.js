@@ -9,6 +9,10 @@ const bookingSchema = new mongoose.Schema({
   numPeople: { type: Number, required: true },
   packageName: { type: String },
   userEmail: { type: String, required: true },
+  razorpayOrderId: { type: String },
+  razorpayPaymentId: { type: String },
 })
+
+bookingSchema.index({ razorpayPaymentId: 1 }, { unique: true, sparse: true })
 
 export default mongoose.model("Booking", bookingSchema)

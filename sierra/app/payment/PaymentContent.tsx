@@ -11,7 +11,7 @@ import { format } from "date-fns"
 import { CalendarIcon } from "lucide-react" // or use any calendar icon
 import { cn } from "@/lib/utils" // optional, for class merging
 import { Input } from "@/components/ui/input"
-import { useUser } from "@clerk/nextjs"
+import { useUser, useAuth } from "@clerk/nextjs"
 
 
 interface Package {
@@ -34,21 +34,22 @@ export default function PaymentContent() {
   const [loading, setLoading] = useState(true)
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
   const { user } = useUser()
+  const { getToken } = useAuth()
   const userEmail = user?.emailAddresses?.[0]?.emailAddress || ""
 
   const handleBookingSubmit = async () => {
     if (!pkg || !selectedDate || numPeople < 1) return;
 
-    const amount = total * 100; // Razorpay takes amount in paise
-
     try {
-      // Step 1: Create Razorpay order via backend
+      const token = await getToken();
+      // Step 1: Create Razorpay order via backend (amount computed server-side)
       const orderRes = await fetch("https://sierra-coi7.onrender.com/api/payment", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ amount, currency: "INR" }),
+        body: JSON.stringify({ packageId: pkg._id, numPeople }),
       });
 
       const orderData = await orderRes.json();
@@ -58,7 +59,7 @@ export default function PaymentContent() {
       // Step 2: Launch Razorpay checkout
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!, // set in .env.local
-        amount: amount,
+        amount: orderData.amount,
         currency: "INR",
         name: "Sierra Travel",
         description: `Booking for ${pkg.name}`,
@@ -86,6 +87,7 @@ export default function PaymentContent() {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              Authorization: `Bearer ${await getToken()}`,
             },
             body: JSON.stringify(bookingData),
           });

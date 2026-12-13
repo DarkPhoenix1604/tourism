@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { useUser } from "@clerk/nextjs"
+import { useUser, useAuth } from "@clerk/nextjs"
 import { useEffect, useMemo, useState } from "react"
 
 interface Booking {
@@ -24,6 +24,7 @@ interface Booking {
 
 export default function UpcomingBookingsPage() {
   const { user, isLoaded } = useUser()
+  const { getToken } = useAuth()
   const userEmail = useMemo(() => user?.emailAddresses?.[0]?.emailAddress || "", [user])
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(true)
@@ -34,7 +35,8 @@ export default function UpcomingBookingsPage() {
     const fetchBookings = async () => {
       try {
         const res = await fetch(
-          `https://sierra-coi7.onrender.com/api/bookings/user/${userEmail}`
+          `https://sierra-coi7.onrender.com/api/bookings/user/${userEmail}`,
+          { headers: { Authorization: `Bearer ${await getToken()}` } }
         )
         const data = await res.json()
 
@@ -56,7 +58,7 @@ export default function UpcomingBookingsPage() {
     }
 
     fetchBookings()
-  }, [userEmail, isLoaded])
+  }, [userEmail, isLoaded, getToken])
 
   return (
     <div className="grid grid-cols-1 max-w-5xl mx-auto px-4 py-10">

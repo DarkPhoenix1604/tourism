@@ -1,14 +1,16 @@
 import express from "express"
 import Wishlist from "../models/wishlist.js"
+import { requireAuth, requireSelfOrAdmin } from "../middleware/auth.js"
 
 const router = express.Router()
 
 // POST /api/wishlist
-router.post("/", async (req, res) => {
+router.post("/", requireAuth, async (req, res) => {
   try {
-    const { email, places } = req.body
+    const { places } = req.body
+    const email = req.auth.email
 
-    if (!email || !places || !Array.isArray(places)) {
+    if (!places || !Array.isArray(places)) {
       return res.status(400).json({ error: "Invalid request body" })
     }
 
@@ -30,7 +32,7 @@ router.post("/", async (req, res) => {
 })
 
 // GET /api/wishlist/user/:email
-router.get("/user/:email", async (req, res) => {
+router.get("/user/:email", requireAuth, requireSelfOrAdmin, async (req, res) => {
   try {
     const list = await Wishlist.find({ userEmail: req.params.email }).sort({ visitDate: 1 })
     res.json(list)
@@ -41,11 +43,12 @@ router.get("/user/:email", async (req, res) => {
 })
 
 // POST /api/wishlist/delete
-router.post("/delete", async (req, res) => {
+router.post("/delete", requireAuth, async (req, res) => {
   try {
-    const { email, placeName } = req.body
+    const { placeName } = req.body
+    const email = req.auth.email
 
-    if (!email || !placeName) {
+    if (!placeName) {
       return res.status(400).json({ error: "Missing email or placeName" })
     }
 
@@ -63,11 +66,12 @@ router.post("/delete", async (req, res) => {
 })
 
 // POST /api/wishlist/update
-router.post("/update", async (req, res) => {
+router.post("/update", requireAuth, async (req, res) => {
   try {
-    const { email, placeName, visitDate } = req.body
+    const { placeName, visitDate } = req.body
+    const email = req.auth.email
 
-    if (!email || !placeName || !visitDate) {
+    if (!placeName || !visitDate) {
       return res.status(400).json({ error: "Missing fields" })
     }
 

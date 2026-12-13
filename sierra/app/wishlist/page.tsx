@@ -7,7 +7,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
 import { CalendarDays, Edit, Trash2 } from "lucide-react"
 import { format } from "date-fns"
-import { useUser } from "@clerk/nextjs"
+import { useUser, useAuth } from "@clerk/nextjs"
 
 interface Place {
   id: number
@@ -28,12 +28,13 @@ export default function ExplorePage() {
   const [newDate, setNewDate] = useState<Date | undefined>()
   const [idCounter, setIdCounter] = useState(1)
   const { user } = useUser()
+  const { getToken } = useAuth()
   const userEmail = user?.emailAddresses?.[0]?.emailAddress || ""
 
   useEffect(() => {
     const fetchItinerary = async () => {
       try {
-        const res = await fetch(`https://sierra-coi7.onrender.com/api/wishlist/user/${userEmail}`)
+        const res = await fetch(`https://sierra-coi7.onrender.com/api/wishlist/user/${userEmail}`, { headers: { Authorization: `Bearer ${await getToken()}` } })
         const data = await res.json()
         const formattedPlaces = (data as WishlistItem[]).map((item, index) => ({
           id: index + 1,
@@ -69,6 +70,7 @@ export default function ExplorePage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${await getToken()}`,
         },
         body: JSON.stringify({
           email: userEmail,
@@ -95,6 +97,7 @@ export default function ExplorePage() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${await getToken()}`,
         },
         body: JSON.stringify({
           email: userEmail,

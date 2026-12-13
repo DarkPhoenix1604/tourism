@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { useUser } from "@clerk/clerk-react";
+import { useUser, useAuth } from "@clerk/clerk-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +36,7 @@ type BookingType = {
 
 const AdminDashboard = () => {
   const { user, isLoaded } = useUser();
+  const { getToken } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState<UserType[]>([]);
@@ -43,19 +44,22 @@ const AdminDashboard = () => {
   const [form, setForm] = useState({ name: "", description: "", price: "", images: "" });
 
   const fetchAllUsers = useCallback(async () => {
-    const res = await fetch(`${BASE_URL}/api/users`);
+    const res = await fetch(`${BASE_URL}/api/users`, {
+      headers: { Authorization: `Bearer ${await getToken()}` },
+    });
+    if (!res.ok) return;
     const data: UserType[] = await res.json();
     setUsers(data);
-  }, []);
+  }, [getToken]);
 
   const fetchAllBookings = useCallback(async () => {
     if (!user) return;
     const res = await fetch(`${BASE_URL}/api/bookings/all`, {
-      headers: { "x-user-email": user.emailAddresses[0]!.emailAddress },
+      headers: { Authorization: `Bearer ${await getToken()}` },
     });
     const data: BookingType[] = await res.json();
     setBookings(data);
-  }, [user]);
+  }, [user, getToken]);
 
   useEffect(() => {
     const checkAdmin = async () => {
@@ -63,14 +67,14 @@ const AdminDashboard = () => {
       if (!isLoaded || !safeEmail) return;
 
       try {
-        const res = await fetch(`${BASE_URL}/api/users`);
-        const data: UserType[] = await res.json();
-        const matchedUser = data.find(
-          (u: UserType) => u.email.toLowerCase() === safeEmail.toLowerCase()
-        );
-        if (matchedUser?.role === "admin") {
+        // /api/users is admin-only: a 200 means this user is an admin.
+        const res = await fetch(`${BASE_URL}/api/users`, {
+          headers: { Authorization: `Bearer ${await getToken()}` },
+        });
+        if (res.ok) {
+          const data: UserType[] = await res.json();
+          setUsers(data);
           setIsAdmin(true);
-          fetchAllUsers();
           fetchAllBookings();
         }
       } catch (err) {
@@ -81,7 +85,7 @@ const AdminDashboard = () => {
     };
 
     checkAdmin();
-  }, [isLoaded, user, fetchAllUsers, fetchAllBookings]); // ✅ fully specified deps
+  }, [isLoaded, user, fetchAllUsers, fetchAllBookings, getToken]); // ✅ fully specified deps
 
 
   const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -95,7 +99,7 @@ const AdminDashboard = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-user-email": user!.emailAddresses[0]!.emailAddress,
+          Authorization: `Bearer ${await getToken()}`,
         },
         body: JSON.stringify({
           ...form,

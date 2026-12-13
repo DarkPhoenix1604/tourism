@@ -1,6 +1,6 @@
 import express from "express";
 import Explore from "../models/explore.js";
-import { User } from "../models/user.js"; // to check admin role
+import { requireAuth, requireAdmin } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -25,20 +25,10 @@ router.get("/packages/:id", async (req, res) => {
   }
 });
 
-// ✅ POST: Create new package (admin only)
-router.post("/packages", async (req, res) => {
+// POST: Create new package (admin only)
+router.post("/packages", requireAuth, requireAdmin, async (req, res) => {
   try {
     const { name, description, price, images } = req.body;
-    const requesterEmail = req.headers['x-user-email'];
-
-    if (!requesterEmail) {
-      return res.status(401).json({ error: "Missing user email in header" });
-    }
-
-    const user = await User.findOne({ email: requesterEmail });
-    if (!user || user.role !== "admin") {
-      return res.status(403).json({ error: "Access denied: Admins only" });
-    }
 
     const newPackage = new Explore({ name, description, price, images });
     await newPackage.save();

@@ -1,23 +1,34 @@
 import express from "express";
 import Razorpay from "razorpay";
 import { v4 as uuidv4 } from "uuid";
+import Explore from "../models/explore.js";
+import { requireAuth } from "../middleware/auth.js";
 
+// Creates a Razorpay order. The amount is computed server-side from the
+// package price x numPeople (in paise) — never trusted from the client.
 const router = express.Router();
 
-// Route to create Razorpay order
-router.post("/", async (req, res) => {
-  const { amount, currency = "INR" } = req.body;
+router.post("/", requireAuth, async (req, res) => {
+  const { packageId, numPeople } = req.body;
+
+  const key_id = process.env.RAZORPAY_KEY_ID;
+  const key_secret = process.env.RAZORPAY_KEY_SECRET;
+  if (!key_id || !key_secret) {
+    return res.status(500).json({ error: "Payments are not configured" });
+  }
 
   try {
-    // ✅ Initialize Razorpay inside the handler
-    const razorpay = new Razorpay({
-      key_id: process.env.RAZORPAY_KEY_ID,
-      key_secret: process.env.RAZORPAY_KEY_SECRET,
-    });
+    const pkg = await Explore.findById(packageId);
+    if (!pkg) return res.status(404).json({ error: "Package not found" });
+    const people = Number(numPeople);
+    if (!Number.isInteger(people) || people < 1) {
+      return res.status(400).json({ error: "Invalid numPeople" });
+    }
 
+    const razorpay = new Razorpay({ key_id, key_secret });
     const order = await razorpay.orders.create({
-      amount: amount / 100, // Amount in paise
-      currency,
+      amount: Math.round(pkg.price * people * 100), // paise
+      currency: "INR",
       receipt: uuidv4(),
       payment_capture: 1,
     });
