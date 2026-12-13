@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { useUser } from "@clerk/nextjs"
+import { useUser, useAuth } from "@clerk/nextjs"
 import { useEffect, useState } from "react"
 
 interface Booking {
@@ -22,6 +22,7 @@ interface Booking {
 
 export default function TableElement() {
   const { user } = useUser()
+  const { getToken } = useAuth()
   const userEmail = user?.emailAddresses?.[0]?.emailAddress || ""
   const [bookings, setBookings] = useState<Booking[]>([])
 
@@ -30,7 +31,10 @@ export default function TableElement() {
 
     const fetchBookings = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/bookings/user/${userEmail}`)
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/bookings/user/${userEmail}`,
+          { headers: { Authorization: `Bearer ${await getToken()}` } }
+        )
         const data = await res.json()
         setBookings(data)
       } catch (err) {
@@ -39,7 +43,7 @@ export default function TableElement() {
     }
 
     fetchBookings()
-  }, [userEmail])
+  }, [userEmail, getToken])
 
   return (
     <div className="grid grid-cols-1">
