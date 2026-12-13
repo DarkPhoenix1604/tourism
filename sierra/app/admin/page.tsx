@@ -18,7 +18,9 @@ import {
 
 // Type definitions
 
-const BASE_URL = "https://sierra-coi7.onrender.com";
+// Empty = same origin (Express serves the frontend in production).
+// Local dev: set NEXT_PUBLIC_API_URL=http://localhost:8000
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 type UserType = {
   _id: string;

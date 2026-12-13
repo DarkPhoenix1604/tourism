@@ -48,7 +48,7 @@ Sierra is a Next.js-based web application designed to simplify the process of bo
 ### Prerequisites
 - Node.js
 - MongoDB
-- Environment variables for Clerk (including `CLERK_WEBHOOK_SECRET` for the Svix-verified webhook), Firebase, and Razorpay.
+- Environment variables for Clerk (including `CLERK_WEBHOOK_SECRET` for the Svix-verified webhook) and Razorpay.
 
 ### Steps
 1. Clone the repository:
@@ -65,7 +65,7 @@ Sierra is a Next.js-based web application designed to simplify the process of bo
 
 3. Set up environment variables:
    - Create `.env` files in `backend/` and `sierra/` directories.
-   - Add necessary keys for MongoDB, Clerk, Firebase, and Razorpay.
+   - Add necessary keys for MongoDB, Clerk, and Razorpay.
 
 4. Seed the database:
    ```bash

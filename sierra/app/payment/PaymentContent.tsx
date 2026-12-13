@@ -43,7 +43,7 @@ export default function PaymentContent() {
     try {
       const token = await getToken();
       // Step 1: Create Razorpay order via backend (amount computed server-side)
-      const orderRes = await fetch("https://sierra-coi7.onrender.com/api/payment", {
+      const orderRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/payment`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -83,7 +83,7 @@ export default function PaymentContent() {
             razorpaySignature: response.razorpay_signature,
           };
 
-          const res = await fetch("https://sierra-coi7.onrender.com/api/bookings", {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/bookings`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -113,7 +113,7 @@ export default function PaymentContent() {
   useEffect(() => {
     const fetchPackage = async () => {
       try {
-        const res = await fetch(`https://sierra-coi7.onrender.com/api/explore/packages/${pkgId}`)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/explore/packages/${pkgId}`)
         if (!res.ok) throw new Error("Invalid response")
         const data = await res.json()
         setPkg(data)

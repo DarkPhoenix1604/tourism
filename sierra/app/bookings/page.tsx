@@ -35,7 +35,7 @@ export default function UpcomingBookingsPage() {
     const fetchBookings = async () => {
       try {
         const res = await fetch(
-          `https://sierra-coi7.onrender.com/api/bookings/user/${userEmail}`,
+          `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/bookings/user/${userEmail}`,
           { headers: { Authorization: `Bearer ${await getToken()}` } }
         )
         const data = await res.json()

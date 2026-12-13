@@ -34,7 +34,7 @@ export default function ExplorePage() {
   useEffect(() => {
     const fetchItinerary = async () => {
       try {
-        const res = await fetch(`https://sierra-coi7.onrender.com/api/wishlist/user/${userEmail}`, { headers: { Authorization: `Bearer ${await getToken()}` } })
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/wishlist/user/${userEmail}`, { headers: { Authorization: `Bearer ${await getToken()}` } })
         const data = await res.json()
         const formattedPlaces = (data as WishlistItem[]).map((item, index) => ({
           id: index + 1,
@@ -66,7 +66,7 @@ export default function ExplorePage() {
     setIdCounter(idCounter + 1)
 
     try {
-      const res = await fetch("https://sierra-coi7.onrender.com/api/wishlist", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/wishlist`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -93,7 +93,7 @@ export default function ExplorePage() {
     setPlaces(places.filter((p) => p.id !== id))
 
     try {
-      await fetch(`https://sierra-coi7.onrender.com/api/wishlist/delete`, {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/wishlist/delete`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -39,6 +39,12 @@ app.use('/webhook', webhookRoutes);
 app.use(cors({ origin: "http://localhost:3000" }));
 app.use(express.json()); // This will now apply to all routes defined below.
 
+// Health check (no auth, no env details) for uptime pings / cold-start checks.
+const startedAt = Date.now();
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000) });
+});
+
 // 3. Define your other API routes.
 app.use("/api/explore", exploreRoutes);
 app.use("/api/bookings", bookingRoutes);
