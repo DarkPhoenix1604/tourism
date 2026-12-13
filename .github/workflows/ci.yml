@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            sierra/package-lock.json
+      # npm install, not npm ci: the committed lockfiles are stale relative
+      # to package.json (backend lock still lists removed path/url deps and
+      # nodemon as a dependency; sierra lock still lists firebase), so
+      # `npm ci` fails its in-sync check. Switch back to `npm ci` once the
+      # lockfiles are regenerated and committed.
+      - run: npm install
+      - run: npm test
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sierra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            sierra/package-lock.json
+      # See backend job: stale lockfile, so npm install instead of npm ci.
+      - run: npm install
+      # Build only: `next lint` is deprecated in Next 15, and `next build`
+      # already type-checks. Dummy env values are syntactically valid so
+      # Clerk/Razorpay initialisation does not fail the build; they are not
+      # real credentials. The publishable key decodes to
+      # "example.clerk.accounts.dev$".
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk
+          NEXT_PUBLIC_RAZORPAY_KEY_ID: rzp_test_dummy
+          CLERK_SECRET_KEY: sk_test_dummy
