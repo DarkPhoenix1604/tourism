@@ -27,12 +27,14 @@ export default function ExplorePage() {
   const [newPlace, setNewPlace] = useState("")
   const [newDate, setNewDate] = useState<Date | undefined>()
   const [idCounter, setIdCounter] = useState(1)
+  const [loading, setLoading] = useState(true)
   const { user } = useUser()
   const { getToken } = useAuth()
   const userEmail = user?.emailAddresses?.[0]?.emailAddress || ""
 
   useEffect(() => {
     const fetchItinerary = async () => {
+      setLoading(true)
       try {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/wishlist/user/${userEmail}`, { headers: { Authorization: `Bearer ${await getToken()}` } })
         const data = await res.json()
@@ -45,6 +47,8 @@ export default function ExplorePage() {
         setIdCounter(formattedPlaces.length + 1)
       } catch (err) {
         console.error("Failed to fetch itinerary:", err)
+      } finally {
+        setLoading(false)
       }
     }
 
@@ -163,7 +167,25 @@ export default function ExplorePage() {
       </div>
 
       <div className="space-y-4">
-        {places.map((place) => (
+        {loading && userEmail
+          ? Array.from({ length: 3 }).map((_, index) => (
+              <div
+                key={index}
+                aria-hidden="true"
+                className="bg-white shadow-md rounded-xl p-4 border border-gray-200 flex justify-between items-center"
+              >
+                <div className="flex-1">
+                  <div className="h-5 w-40 animate-pulse bg-gray-200 rounded mb-2" />
+                  <div className="h-4 w-28 animate-pulse bg-gray-200 rounded" />
+                </div>
+                <div className="flex gap-2 ml-4">
+                  <div className="h-9 w-9 animate-pulse bg-gray-200 rounded-md" />
+                  <div className="h-9 w-9 animate-pulse bg-gray-200 rounded-md" />
+                  <div className="h-9 w-9 animate-pulse bg-gray-200 rounded-md" />
+                </div>
+              </div>
+            ))
+          : places.map((place) => (
           <div
             key={place.id}
             className="bg-white shadow-md rounded-xl p-4 border border-gray-200 flex justify-between items-center"

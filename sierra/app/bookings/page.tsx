@@ -30,7 +30,11 @@ export default function UpcomingBookingsPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!isLoaded || !userEmail) return
+    if (!isLoaded) return
+    if (!userEmail) {
+      setLoading(false)
+      return
+    }
 
     const fetchBookings = async () => {
       try {
@@ -78,11 +82,25 @@ export default function UpcomingBookingsPage() {
         </TableHeader>
         <TableBody>
           {loading ? (
-            <TableRow>
-              <TableCell colSpan={5} className="text-center text-gray-500">
-                Loading...
-              </TableCell>
-            </TableRow>
+            Array.from({ length: 5 }).map((_, index) => (
+              <TableRow key={index} aria-hidden="true">
+                <TableCell>
+                  <div className="h-4 w-32 animate-pulse bg-gray-200 rounded" />
+                </TableCell>
+                <TableCell>
+                  <div className="h-4 w-24 animate-pulse bg-gray-200 rounded" />
+                </TableCell>
+                <TableCell>
+                  <div className="h-4 w-8 animate-pulse bg-gray-200 rounded" />
+                </TableCell>
+                <TableCell>
+                  <div className="h-4 w-16 animate-pulse bg-gray-200 rounded" />
+                </TableCell>
+                <TableCell>
+                  <div className="h-4 w-16 ml-auto animate-pulse bg-gray-200 rounded" />
+                </TableCell>
+              </TableRow>
+            ))
           ) : bookings.length === 0 ? (
             <TableRow>
               <TableCell colSpan={5} className="text-center text-gray-500">

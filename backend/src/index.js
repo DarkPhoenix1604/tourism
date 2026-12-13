@@ -11,6 +11,7 @@ import { fileURLToPath } from "url";
 import next from "next";
 import webhookRoutes from './routes/webhook.js';
 import paymentRoutes from "./routes/create-razorpay-order.js";
+import { createHealthHandler } from "./lib/health.js";
 
 
 dotenv.config();
@@ -40,10 +41,7 @@ app.use(cors({ origin: "http://localhost:3000" }));
 app.use(express.json()); // This will now apply to all routes defined below.
 
 // Health check (no auth, no env details) for uptime pings / cold-start checks.
-const startedAt = Date.now();
-app.get("/health", (req, res) => {
-  res.json({ status: "ok", uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000) });
-});
+app.get("/health", createHealthHandler());
 
 // 3. Define your other API routes.
 app.use("/api/explore", exploreRoutes);

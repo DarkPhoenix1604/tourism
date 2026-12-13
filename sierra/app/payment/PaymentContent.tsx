@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { format } from "date-fns"
-import { CalendarIcon } from "lucide-react" // or use any calendar icon
+import { CalendarIcon, X } from "lucide-react" // or use any calendar icon
 import { cn } from "@/lib/utils" // optional, for class merging
 import { Input } from "@/components/ui/input"
 import { useUser, useAuth } from "@clerk/nextjs"
@@ -33,12 +33,20 @@ export default function PaymentContent() {
   const [pkg, setPkg] = useState<Package | null>(null)
   const [loading, setLoading] = useState(true)
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined)
+  const [banner, setBanner] = useState<{ type: "success" | "error"; message: string } | null>(null)
   const { user } = useUser()
   const { getToken } = useAuth()
   const userEmail = user?.emailAddresses?.[0]?.emailAddress || ""
 
+  useEffect(() => {
+    if (banner?.type !== "error") return
+    const timer = setTimeout(() => setBanner(null), 6000)
+    return () => clearTimeout(timer)
+  }, [banner])
+
   const handleBookingSubmit = async () => {
     if (!pkg || !selectedDate || numPeople < 1) return;
+    setBanner(null)
 
     try {
       const token = await getToken();
@@ -68,32 +76,41 @@ export default function PaymentContent() {
           email: userEmail,
         },
         handler: async function (response: RazorpayPaymentResponse) {
-          // Step 3: Save booking to DB
-          const bookingData = {
-            invoiceId: pkg._id,
-            packageName: pkg.name,
-            paymentMethod,
-            paymentAmount: total,
-            bookingDate: selectedDate,
-            paymentDate: new Date(),
-            numPeople,
-            userEmail,
-            razorpayOrderId: response.razorpay_order_id,
-            razorpayPaymentId: response.razorpay_payment_id,
-            razorpaySignature: response.razorpay_signature,
-          };
+          try {
+            // Step 3: Save booking to DB
+            const bookingData = {
+              invoiceId: pkg._id,
+              packageName: pkg.name,
+              paymentMethod,
+              paymentAmount: total,
+              bookingDate: selectedDate,
+              paymentDate: new Date(),
+              numPeople,
+              userEmail,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+            };
 
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/bookings`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${await getToken()}`,
-            },
-            body: JSON.stringify(bookingData),
-          });
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/bookings`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${await getToken()}`,
+              },
+              body: JSON.stringify(bookingData),
+            });
 
-          if (!res.ok) throw new Error("Booking failed after payment");
-          alert("Booking successful!");
+            if (!res.ok) throw new Error("Booking failed after payment");
+            setBanner({ type: "success", message: "Booking successful!" });
+          } catch (err) {
+            console.error("Booking failed after payment:", err);
+            setBanner({
+              type: "error",
+              message:
+                "Payment succeeded, but we couldn't save your booking. Please contact support before paying again.",
+            });
+          }
         },
         theme: {
           color: "#6366f1",
@@ -105,7 +122,7 @@ export default function PaymentContent() {
 
     } catch (err) {
       console.error("Payment failed:", err);
-      alert("Payment or booking failed. Please try again.");
+      setBanner({ type: "error", message: "Payment or booking failed. Please try again." });
     }
   };
 
@@ -147,6 +164,27 @@ export default function PaymentContent() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-10">
+      {banner && (
+        <div
+          role={banner.type === "error" ? "alert" : "status"}
+          className={cn(
+            "mb-6 flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm",
+            banner.type === "success"
+              ? "border-green-200 bg-green-50 text-green-800"
+              : "border-red-200 bg-red-50 text-red-800"
+          )}
+        >
+          <span>{banner.message}</span>
+          <button
+            type="button"
+            aria-label="Dismiss"
+            onClick={() => setBanner(null)}
+            className="shrink-0 rounded-md p-1 hover:bg-black/5"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
       <div className="mb-6">
         <h3 className="text-lg font-semibold mb-2">Select Travel Date:</h3>
         <Popover>

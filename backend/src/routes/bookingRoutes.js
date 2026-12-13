@@ -1,6 +1,10 @@
 import express from "express";
-import crypto from "crypto";
 import Booking from "../models/bookings.js";
+import {
+  validateBookingInput,
+  validatePaymentDetails,
+  verifyRazorpaySignature,
+} from "../lib/payment.js";
 import Explore from "../models/explore.js";
 import { requireAuth, requireAdmin, requireSelfOrAdmin } from "../middleware/auth.js";
 
@@ -17,16 +21,11 @@ router.post("/", requireAuth, async (req, res) => {
 
     const secret = process.env.RAZORPAY_KEY_SECRET;
     if (!secret) return res.status(500).json({ error: "Payments are not configured" });
-    if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
-      return res.status(400).json({ error: "Missing payment details" });
+    const paymentError = validatePaymentDetails(req.body);
+    if (paymentError) {
+      return res.status(400).json({ error: paymentError });
     }
-    const expected = crypto
-      .createHmac("sha256", secret)
-      .update(`${razorpayOrderId}|${razorpayPaymentId}`)
-      .digest("hex");
-    const sigBuf = Buffer.from(razorpaySignature);
-    const expBuf = Buffer.from(expected);
-    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    if (!verifyRazorpaySignature(razorpayOrderId, razorpayPaymentId, razorpaySignature, secret)) {
       return res.status(400).json({ error: "Payment verification failed" });
     }
 
@@ -36,10 +35,13 @@ router.post("/", requireAuth, async (req, res) => {
 
     const pkg = await Explore.findById(invoiceId);
     if (!pkg) return res.status(404).json({ error: "Package not found" });
-    const people = Number(numPeople);
-    if (!Number.isInteger(people) || people < 1) {
-      return res.status(400).json({ error: "Invalid numPeople" });
+    // Payment fields were already validated above, so this can only
+    // fail on numPeople — same check, same position as before.
+    const inputError = validateBookingInput(req.body);
+    if (inputError) {
+      return res.status(400).json({ error: inputError });
     }
+    const people = Number(numPeople);
 
     const booking = new Booking({
       invoiceId: pkg._id,

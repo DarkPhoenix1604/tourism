@@ -1,6 +1,8 @@
 # Sierra — Travel Booking Platform
 
-**Live demo:** https://sierra-coi7.onrender.com/ *(hosted on Render's free tier — first load may take ~a minute to wake up)*
+[![CI](https://github.com/DarkPhoenix1604/tourism/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkPhoenix1604/tourism/actions/workflows/ci.yml)
+
+**Live demo:** https://sierra-coi7.onrender.com/ *(hosted on Render's free tier and kept warm by a 10-minute uptime ping, so it should usually load promptly — if it has gone to sleep, the first load may still take a little while to wake up)*
 
 **Stack:** Next.js + TypeScript · Express REST API · MongoDB · Clerk auth · Razorpay payments · Svix-verified webhooks
 
@@ -8,6 +10,23 @@
 
 
 Sierra is a Next.js-based web application designed to simplify the process of booking travel packages. It features a modern UI, user authentication, and integration with a backend API for managing bookings, wishlists, and travel packages.
+
+## Screenshots
+
+<!--
+  TODO: Add screenshots of the Explore, Payment, and Bookings pages.
+  1. Capture each page from the live demo (https://sierra-coi7.onrender.com/) at desktop width.
+  2. Save the PNGs to docs/screenshots/ as explore.png, payment.png, and bookings.png.
+  3. Uncomment the <img> lines below (and remove the "Screenshot coming soon" placeholders).
+  The <img> tags are commented out for now so the README doesn't show broken images until the files exist.
+-->
+
+- **Explore** — _Screenshot coming soon._
+  <!-- <img src="docs/screenshots/explore.png" alt="Sierra Explore page" width="100%"> -->
+- **Payment** — _Screenshot coming soon._
+  <!-- <img src="docs/screenshots/payment.png" alt="Sierra Payment page" width="100%"> -->
+- **Bookings** — _Screenshot coming soon._
+  <!-- <img src="docs/screenshots/bookings.png" alt="Sierra Bookings page" width="100%"> -->
 
 ## Features
 
@@ -93,3 +112,11 @@ Sierra is a Next.js-based web application designed to simplify the process of bo
 - `npm run dev`: Start the Express.js development server.
 - `npm run seed`: Seed the database with sample data.
 - `npm run start`: Start the Express.js production server.
+
+## Development
+
+Run the backend tests with:
+
+```bash
+npm test --prefix backend
+```
