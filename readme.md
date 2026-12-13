@@ -1,4 +1,11 @@
-# Sierra
+# Sierra — Travel Booking Platform
+
+**Live demo:** https://sierra-coi7.onrender.com/ *(hosted on Render's free tier — first load may take ~a minute to wake up)*
+
+**Stack:** Next.js + TypeScript · Express REST API · MongoDB · Clerk auth · Razorpay payments · Svix-verified webhooks
+
+**Run locally:** `npm install --prefix backend && npm install --prefix sierra`, set the env vars listed under [Installation](#installation), then `npm run dev --prefix backend` and `npm run dev --prefix sierra` → http://localhost:3000
+
 
 Sierra is a Next.js-based web application designed to simplify the process of booking travel packages. It features a modern UI, user authentication, and integration with a backend API for managing bookings, wishlists, and travel packages.
 
@@ -7,17 +14,18 @@ Sierra is a Next.js-based web application designed to simplify the process of bo
 - **Explore Packages**: Browse through a variety of travel packages with detailed descriptions and images.
 - **Wishlist**: Save your favorite destinations and plan your trips.
 - **Bookings**: View and manage your upcoming trips and invoices.
-- **Payment Integration**: Book packages with multiple payment options.
-- **Authentication**: Secure user login and session management using Clerk.
+- **Payment Integration**: Book packages and pay online via Razorpay.
+- **Authentication**: Secure user login and session management using Clerk, with sign-ups synced to MongoDB through a Svix-verified webhook.
 - **Responsive Design**: Optimized for both desktop and mobile devices.
 
 ## Tech Stack
 
 - **Frontend**: Next.js, React, Tailwind CSS
 - **Backend**: Express.js, MongoDB
-- **Authentication**: Clerk
+- **Authentication**: Clerk (Svix-verified webhook syncs users to MongoDB)
+- **Payments**: Razorpay
 - **Database**: MongoDB
-- **Deployment**: Vercel (Frontend), Render (Backend)
+- **Deployment**: Render (Express serves the API and the Next.js frontend)
 
 ## Folder Structure
 
@@ -40,7 +48,7 @@ Sierra is a Next.js-based web application designed to simplify the process of bo
 ### Prerequisites
 - Node.js
 - MongoDB
-- Environment variables for Clerk, Firebase, and Razorpay.
+- Environment variables for Clerk (including `CLERK_WEBHOOK_SECRET` for the Svix-verified webhook), Firebase, and Razorpay.
 
 ### Steps
 1. Clone the repository:
